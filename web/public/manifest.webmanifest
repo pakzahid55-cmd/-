@@ -1,0 +1,12 @@
+{
+  "name": "Kujuk – كجوك",
+  "short_name": "Kujuk",
+  "description": "Kujuk marketplace – كجوك",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "icons": [
+    { "src": "/icons/kujuk-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/kujuk-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

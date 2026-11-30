@@ -1,10 +1,11 @@
 import { create } from 'zustand';
 import { api, setToken } from '../lib/api';
 import { firebaseAuth, firebaseEnabled } from '../lib/firebase';
-import { createUserWithEmailAndPassword, sendEmailVerification, signInWithEmailAndPassword, signOut, updateProfile } from '@firebase/auth';
+import { createUserWithEmailAndPassword, onAuthStateChanged, sendEmailVerification, signInWithEmailAndPassword, signOut, updateProfile } from '@firebase/auth';
 import type { PublicUser } from '../lib/types';
 
 export class EmailVerificationSent extends Error {}
+let observingAuth = false;
 
 interface AuthState {
   user: PublicUser | null;
@@ -24,6 +25,11 @@ export const useAuth = create<AuthState>((set, get) => ({
     try {
       if (firebaseEnabled) {
         await firebaseAuth().authStateReady();
+        // Firebase can sign out in another tab; do not keep a stale privileged UI.
+        if (!observingAuth) {
+          observingAuth = true;
+          onAuthStateChanged(firebaseAuth(), fbUser => { if (!fbUser) set({ user: null }); });
+        }
         if (firebaseAuth().currentUser) {
           try { set({ user: (await api<{ user: PublicUser }>('/auth/me')).user }); }
           catch (error) {
@@ -42,7 +48,14 @@ export const useAuth = create<AuthState>((set, get) => ({
   login: async (email, password) => {
     if (firebaseEnabled) {
       const { user } = await signInWithEmailAndPassword(firebaseAuth(), email, password);
-      return get().loginWithFirebase(await user.getIdToken());
+      if (user.email && !user.emailVerified) {
+        try { await sendEmailVerification(user); }
+        catch { await signOut(firebaseAuth()); throw { code: 'kujuk/verification-failed' }; }
+        await signOut(firebaseAuth());
+        throw { code: 'kujuk/verification-sent' };
+      }
+      try { return await get().loginWithFirebase(await user.getIdToken()); }
+      catch (error) { await signOut(firebaseAuth()); throw error; }
     }
     const { token, user } = await api<{ token: string; user: PublicUser }>('/auth/login', { method: 'POST', auth: false, body: { email, password } });
     setToken(token);
@@ -57,9 +70,14 @@ export const useAuth = create<AuthState>((set, get) => ({
   register: async data => {
     if (firebaseEnabled) {
       const { user } = await createUserWithEmailAndPassword(firebaseAuth(), data.email, data.password);
-      await updateProfile(user, { displayName: data.name });
-      await sendEmailVerification(user);
-      await signOut(firebaseAuth());
+      try {
+        await updateProfile(user, { displayName: data.name });
+        await sendEmailVerification(user);
+      } catch {
+        throw { code: 'kujuk/verification-failed' };
+      } finally {
+        await signOut(firebaseAuth());
+      }
       throw new EmailVerificationSent();
     }
     const { token, user } = await api<{ token: string; user: PublicUser }>('/auth/register', { method: 'POST', auth: false, body: data });

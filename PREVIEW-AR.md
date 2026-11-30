@@ -4,7 +4,7 @@
 
 ## من لوحة Render
 
-1. افتح [لوحة Render](https://dashboard.render.com/) واختر **New → Web Service**. اختر مصدر GitHub ومستودع `pakzahid55-cmd/-`، وحدّد الفرع `arena/09023e9f-repo`. لا ترسل كلمة مرورك أو مفاتيح الوصول في المحادثة.
+1. افتح [لوحة Render](https://dashboard.render.com/) واختر **New → Web Service**. اختر مصدر GitHub ومستودع `pakzahid55-cmd/-`، وحدّد الفرع `arena/bbf364b2-repo`. لا ترسل كلمة مرورك أو مفاتيح الوصول في المحادثة.
 2. اترك **Root Directory** فارغًا واختر **Node**. استخدم الإعدادات التالية:
 
    | الحقل | القيمة |

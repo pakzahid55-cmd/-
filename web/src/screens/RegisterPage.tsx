@@ -1,3 +1,4 @@
+import { friendlyAuthError, validRegistrationPassword } from "../lib/auth-errors";
 import { hostedPreview } from "../lib/preview";
 import { firebaseEnabled, googleEnabled, phoneEnabled } from "../lib/firebase";
 import { useEffect, useState } from "react";
@@ -7,11 +8,6 @@ import { useI18n } from "../i18n/I18nProvider";
 import { confirmPhoneOtp, loginWithGoogle, sendPhoneOtp } from "../lib/firebase-auth";
 import { EmailVerificationSent, useAuth } from "../store/auth";
 
-function friendlyAuthError(err: unknown): string {
-  const msg = err instanceof Error ? err.message : String(err);
-  return msg.replace(/^Firebase:\s*/i, "").replace(/\s*\(auth\/[^)]+\)\.?$/, "");
-}
-
 export function RegisterPage() {
   const { t, lang } = useI18n();
   const navigate = useNavigate();
@@ -20,6 +16,7 @@ export function RegisterPage() {
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [phoneMode, setPhoneMode] = useState(false);
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
@@ -44,7 +41,7 @@ export function RegisterPage() {
       const user = await loginWithFirebase(await fbUser.getIdToken());
       navigate(user.role === "admin" ? "/admin" : "/", { replace: true });
     } catch (err) {
-      setError(friendlyAuthError(err));
+      setError(friendlyAuthError(err, lang));
     } finally {
       setLoading(false);
     }
@@ -59,7 +56,7 @@ export function RegisterPage() {
       setConfirmation(conf);
       setInfo(t("auth.otpSent"));
     } catch (err) {
-      setError(friendlyAuthError(err));
+      setError(friendlyAuthError(err, lang));
     } finally {
       setLoading(false);
     }
@@ -75,7 +72,7 @@ export function RegisterPage() {
       const user = await loginWithFirebase(await fbUser.getIdToken());
       navigate(user.role === "admin" ? "/admin" : "/", { replace: true });
     } catch (err) {
-      setError(friendlyAuthError(err));
+      setError(friendlyAuthError(err, lang));
     } finally {
       setLoading(false);
     }
@@ -86,6 +83,10 @@ export function RegisterPage() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!validRegistrationPassword(form.password)) {
+      setError(lang === "ar" ? "كلمة المرور يجب أن تتكون من ٨ أحرف على الأقل، منها حرف إنجليزي ورقم." : "Use at least 8 characters including an English letter and a number.");
+      return;
+    }
     if (form.password !== form.confirm) {
       setError(t("auth.passwordsNoMatch"));
       return;
@@ -94,15 +95,18 @@ export function RegisterPage() {
     setError("");
     try {
       await register({
-        name: form.name,
-        email: form.email,
+        name: form.name.trim(),
+        email: form.email.trim(),
         password: form.password,
         phone: form.phone || undefined,
       });
       navigate("/", { replace: true });
     } catch (err) {
-      if (err instanceof EmailVerificationSent) setInfo(lang === "ar" ? "أرسلنا لك رابط تأكيد البريد. افتحه ثم سجّل الدخول." : "Verification link sent. Open your inbox, then sign in.");
-      else setError(err instanceof Error ? err.message : t("common.error"));
+      if (err instanceof EmailVerificationSent) {
+        setForm(f => ({ ...f, password: "", confirm: "" }));
+        setInfo(lang === "ar" ? "أُنشئ الحساب. افتح رابط التأكيد في بريدك، ثم سجّل الدخول بالبريد وكلمة المرور اللذين اخترتهما." : "Your account was created. Open the verification link in your email, then sign in with your email and chosen password.");
+      }
+      else setError(friendlyAuthError(err, lang));
     } finally {
       setLoading(false);
     }
@@ -113,7 +117,7 @@ export function RegisterPage() {
       <div className="card-kujuk w-full max-w-md p-8">
         <h1 className="text-2xl font-bold">{t("auth.registerTitle")}</h1>
         <p className="mt-2 text-sm text-slate-500">
-          {hostedPreview ? (lang === "ar" ? "اكتب اسمًا وهميًا وبريدًا مثل test123@example.test، واستخدم كلمة مرور خاصة بالتجربة فقط." : "Use a made-up name and an address like test123@example.test, with a new password for this preview only.") : t("auth.registerSubtitle")}
+          {hostedPreview ? (lang === "ar" ? "اكتب اسمًا وهميًا وبريدًا مثل test123@example.test، واستخدم كلمة مرور خاصة بالتجربة فقط." : "Use a made-up name and an address like test123@example.test, with a new password for this preview only.") : firebaseEnabled ? (lang === "ar" ? "أدخل بريدك الإلكتروني واختر كلمة مرور. بعد تأكيد بريدك، يمكنك الدخول بهما لاحقًا." : "Enter your email and choose a password. Verify your email, then use them to sign in later.") : t("auth.registerSubtitle")}
         </p>
 
         {firebaseEnabled && (googleEnabled || phoneEnabled) && (
@@ -177,7 +181,7 @@ export function RegisterPage() {
           </div>
           <div>
             <label htmlFor="reg-email" className="label-kujuk">{t("auth.email")}</label>
-            <input id="reg-email" type="email" required autoComplete="email" value={form.email} onChange={set("email")} className="input-kujuk" dir="ltr" />
+            <input id="reg-email" type="email" required autoComplete="email" autoCapitalize="none" inputMode="email" value={form.email} onChange={set("email")} className="input-kujuk" dir="ltr" />
           </div>
           <div>
             <label htmlFor="reg-phone" className="label-kujuk">
@@ -188,9 +192,11 @@ export function RegisterPage() {
           <>
               <div>
                 <label htmlFor="reg-password" className="label-kujuk">{t("auth.password")}</label>
+                <p id="password-requirements" className="mb-1 text-xs text-slate-500">{lang === "ar" ? "٨ أحرف على الأقل، تتضمن حرفًا إنجليزيًا ورقمًا." : "At least 8 characters, including an English letter and a number."}</p>
                 <input
+                  aria-describedby="password-requirements"
                   id="reg-password"
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   required
                   minLength={8}
                   autoComplete="new-password"
@@ -204,7 +210,7 @@ export function RegisterPage() {
                 <label htmlFor="reg-confirm" className="label-kujuk">{t("auth.confirmPassword")}</label>
                 <input
                   id="reg-confirm"
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   required
                   autoComplete="new-password"
                   value={form.confirm}
@@ -215,6 +221,9 @@ export function RegisterPage() {
               </div>
           </>
 
+          <button type="button" onClick={() => setShowPassword(!showPassword)} className="text-sm font-medium text-royal hover:underline" aria-pressed={showPassword}>
+            {showPassword ? (lang === "ar" ? "إخفاء كلمة المرور" : "Hide password") : (lang === "ar" ? "إظهار كلمة المرور" : "Show password")}
+          </button>
           {error && <p className="rounded-lg bg-red-50 px-3.5 py-2.5 text-sm text-red-700">{error}</p>}
 
           <button type="submit" disabled={loading} className="btn-primary w-full py-3">

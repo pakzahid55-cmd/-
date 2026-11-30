@@ -8,6 +8,8 @@ export const metadata: Metadata = {
   description: 'Shop across independent sellers on KUJUK – كجوك, with cash on delivery.',
   robots: process.env.NEXT_PUBLIC_KUJUK_HOSTED_PREVIEW === "1" ? { index: false, follow: false } : undefined,
   icons: '/favicon.svg',
+  manifest: '/manifest.webmanifest',
+  openGraph: { title: 'Kujuk – كجوك', description: 'Shop across independent sellers with cash on delivery.', type: 'website' },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

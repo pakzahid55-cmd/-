@@ -12,8 +12,8 @@ import { verifyFirebaseIdToken } from "../lib/firebase-token.js";
 const router = Router();
 
 const registerSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters").max(80),
-  email: z.string().email("A valid email is required").toLowerCase(),
+  name: z.string().trim().min(2, "Name must be at least 2 characters").max(80),
+  email: z.string().trim().email("A valid email is required").toLowerCase(),
   password: z
     .string()
     .min(8, "Password must be at least 8 characters")
@@ -23,7 +23,7 @@ const registerSchema = z.object({
 });
 
 const loginSchema = z.object({
-  email: z.string().email().toLowerCase(),
+  email: z.string().trim().email().toLowerCase(),
   password: z.string().min(1, "Password is required"),
 });
 

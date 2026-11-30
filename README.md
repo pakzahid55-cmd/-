@@ -29,4 +29,4 @@ functions/   Firestore-triggered Cloud Function for FCM Web Push
 mobile/      Expo integration and release plan (no Android/iOS builds yet)
 ```
 
-Production uses Firebase Authentication, Cloud Firestore and Firebase Storage via server credentials. Firestore and Storage deny **all direct client access**; the API performs the authorization. Firebase project setup, rule deployment and testing remain necessary before taking orders. A PostgreSQL adapter remains available for existing development data; Firebase notifications use Firestore.
+The approved target retains PostgreSQL for marketplace data, Firebase Auth for identity, Storage for media, and Firestore for notifications and support. **Hybrid integration is incomplete and is not ready for live orders:** notifications currently require the Firestore store, seller verification remains in the primary store, and inventory is not country-separated. Firestore and Storage deny direct client access; the API performs authorization. Do not migrate or delete existing PostgreSQL data. See DEPLOY-AR.md.

@@ -1,6 +1,6 @@
 /**
  * Firebase Authentication client — Google sign-in, Phone OTP, password reset.
- * Email/password login keeps using the API (existing accounts keep working);
+ * Email/password uses Firebase when configured; the API fallback is for local previews.
  * Firebase identities are exchanged for the app session via POST /api/auth/firebase.
  */
 import {

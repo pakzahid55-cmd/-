@@ -3,7 +3,7 @@ services:
   - type: web
     name: kujuk-preview
     runtime: node
-    branch: arena/09023e9f-repo
+    branch: arena/bbf364b2-repo
     plan: free
     buildCommand: npm ci --include=dev && npm run build:hosted-preview
     startCommand: npm run start:hosted-preview

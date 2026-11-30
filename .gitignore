@@ -23,3 +23,6 @@ functions/.runtimeconfig.json
 .next-hosted-preview/
 
 web/next-env.d.ts
+
+# Backups may contain private data; never commit them.
+backups/

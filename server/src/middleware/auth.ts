@@ -29,6 +29,9 @@ export function requireAuth(req: Request, res: Response, next: NextFunction): vo
   void (async () => {
     if (process.env.FIREBASE_PROJECT_ID) {
       const identity = await verifyFirebaseIdToken(token);
+      if (identity.email && !identity.emailVerified) {
+        res.status(403).json({ error: 'Verify your email before accessing your account' }); return;
+      }
       const user = await store.findUserByFirebaseUid(identity.uid);
       if (!user) { res.status(401).json({ error: 'Complete account setup first' }); return; }
       if (user.role === 'admin' && (!identity.emailVerified || (env.superAdminUid && identity.uid !== env.superAdminUid))) {

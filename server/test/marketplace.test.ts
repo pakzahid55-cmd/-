@@ -40,6 +40,24 @@ test('KUJUK: multi-seller COD journey, ownership, idempotency, currency and stoc
   const register = async (name: string) => (await call('/auth/register', 201, { method: 'POST', body: { name, email: `${name.replaceAll(" ", ".")}@example.test`, password, role: 'admin' } }));
   const buyer = await register('buyerqa');
   assert.equal(buyer.user.role, 'customer');
+  await call('/auth/register', 409, { method: 'POST', body: { name: 'Duplicate', email: 'BUYERQA@example.test', password, role: 'admin' } });
+  await call('/auth/register', 400, { method: 'POST', body: { name: 'Weak', email: 'weak@example.test', password: 'onlyletters' } });
+  await call('/auth/login', 401, { method: 'POST', body: { email: 'buyerqa@example.test', password: 'wrong-password' } });
+  await call('/auth/profile', 200, { token: buyer.token, method: 'PUT', body: { role: 'admin' } });
+  assert.equal((await call('/auth/me', 200, { token: buyer.token })).user.role, 'customer');
+  // An independently loaded local store can authenticate the same account after a restart.
+  // This verifies only the development file store, not Firebase or a hosted preview restart.
+  const restartedStore = new MemoryStore(hashPassword, join(dir, 'db.json'));
+  await restartedStore.init();
+  const restarted = createApp(restartedStore).listen(0, '127.0.0.1');
+  await once(restarted, 'listening');
+  try {
+    const url = `http://127.0.0.1:${(restarted.address() as AddressInfo).port}/api/auth/login`;
+    const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: '  BUYERQA@example.test  ', password }) });
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).user.id, buyer.user.id);
+    assert(!(await readFile(join(dir, 'db.json'), 'utf8')).includes(password), 'Local store must not contain the plaintext password');
+  } finally { await new Promise<void>(resolve => restarted.close(() => resolve())); }
   const buyerLogin = await call('/auth/login', 200, { method: 'POST', body: { email: 'buyerqa@example.test', password } });
   const otherBuyer = await register('secondbuyer');
   const admins = await call('/auth/login', 200, { method: 'POST', body: { email: 'admin@kujuk.com', password: 'Admin123!' } });

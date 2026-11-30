@@ -1,3 +1,4 @@
+import { friendlyAuthError } from "../lib/auth-errors";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import type { ConfirmationResult } from "@firebase/auth";
@@ -6,13 +7,8 @@ import { confirmPhoneOtp, loginWithGoogle, sendPasswordReset, sendPhoneOtp } fro
 import { firebaseEnabled, googleEnabled, phoneEnabled } from "../lib/firebase";
 import { useAuth } from "../store/auth";
 
-function friendlyAuthError(err: unknown): string {
-  const msg = err instanceof Error ? err.message : String(err);
-  return msg.replace(/^Firebase:\s*/i, "").replace(/\s*\(auth\/[^)]+\)\.?$/, "");
-}
-
 export function LoginPage() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const { login, loginWithFirebase } = useAuth();
@@ -21,6 +17,7 @@ export function LoginPage() {
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [phoneMode, setPhoneMode] = useState(false);
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
@@ -50,7 +47,7 @@ export function LoginPage() {
       const user = await loginWithFirebase(await fbUser.getIdToken());
       goNext(user.role);
     } catch (err) {
-      setError(friendlyAuthError(err));
+      setError(friendlyAuthError(err, lang));
     } finally {
       setLoading(false);
     }
@@ -65,7 +62,7 @@ export function LoginPage() {
       setConfirmation(conf);
       setInfo(t("auth.otpSent"));
     } catch (err) {
-      setError(friendlyAuthError(err));
+      setError(friendlyAuthError(err, lang));
     } finally {
       setLoading(false);
     }
@@ -81,7 +78,7 @@ export function LoginPage() {
       const user = await loginWithFirebase(await fbUser.getIdToken());
       goNext(user.role);
     } catch (err) {
-      setError(friendlyAuthError(err));
+      setError(friendlyAuthError(err, lang));
     } finally {
       setLoading(false);
     }
@@ -99,7 +96,7 @@ export function LoginPage() {
       await sendPasswordReset(email.trim());
       setInfo(t("auth.resetSent"));
     } catch (err) {
-      setError(friendlyAuthError(err));
+      setError(friendlyAuthError(err, lang));
     } finally {
       setLoading(false);
     }
@@ -110,10 +107,10 @@ export function LoginPage() {
     setLoading(true);
     setError("");
     try {
-      const user = await login(email, password);
+      const user = await login(email.trim(), password);
       goNext(user.role);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("common.error"));
+      setError(friendlyAuthError(err, lang));
     } finally {
       setLoading(false);
     }
@@ -123,7 +120,7 @@ export function LoginPage() {
     <div className="container-kujuk flex min-h-[70vh] items-center justify-center py-12">
       <div className="card-kujuk w-full max-w-md p-8">
         <h1 className="text-2xl font-bold">{t("auth.loginTitle")}</h1>
-        <p className="mt-2 text-sm text-slate-500">{t("auth.loginSubtitle")}</p>
+        <p className="mt-2 text-sm text-slate-500">{lang === "ar" ? "أدخل البريد الإلكتروني وكلمة المرور اللذين استخدمتهما عند إنشاء الحساب." : "Enter the email and password you used to create your account."}</p>
 
         {firebaseEnabled && (googleEnabled || phoneEnabled) && <div className="mt-6 space-y-3">
             {googleEnabled && <button type="button" onClick={googleLogin} disabled={loading} className="btn-secondary w-full py-3">
@@ -184,6 +181,8 @@ export function LoginPage() {
                 type="email"
                 required
                 autoComplete="email"
+                autoCapitalize="none"
+                inputMode="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="input-kujuk"
@@ -194,7 +193,7 @@ export function LoginPage() {
               <label htmlFor="login-password" className="label-kujuk">{t("auth.password")}</label>
               <input
                 id="login-password"
-                type="password"
+                type={showPassword ? "text" : "password"}
                 required
                 autoComplete="current-password"
                 value={password}
@@ -204,7 +203,10 @@ export function LoginPage() {
               />
             </div>
 
-            {firebaseEnabled && <button type="button" onClick={doReset} className="text-sm font-medium text-royal hover:underline">
+            <button type="button" onClick={() => setShowPassword(!showPassword)} className="text-sm font-medium text-royal hover:underline" aria-pressed={showPassword}>
+              {showPassword ? (lang === "ar" ? "إخفاء كلمة المرور" : "Hide password") : (lang === "ar" ? "إظهار كلمة المرور" : "Show password")}
+            </button>
+            {firebaseEnabled && <button type="button" disabled={loading} onClick={doReset} className="text-sm font-medium text-royal hover:underline">
               {t("auth.forgotPassword")}
             </button>}
 
