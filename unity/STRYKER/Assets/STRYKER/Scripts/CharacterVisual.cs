@@ -9,6 +9,7 @@ public sealed class CharacterVisual : MonoBehaviour
     public Transform RightLeg;
     public Transform LeftArm;
     public Transform RightArm;
+    public bool PreserveRootPosition;
 
     private float phase;
 
@@ -23,6 +24,9 @@ public sealed class CharacterVisual : MonoBehaviour
         RightLeg.localRotation = Quaternion.Euler(-swing * 45f, 0f, 0f);
         LeftArm.localRotation = Quaternion.Euler(-swing * 35f, 0f, 0f);
         RightArm.localRotation = Quaternion.Euler(swing * 35f, 0f, 0f);
-        transform.localPosition = new Vector3(0f, Mathf.Abs(Mathf.Sin(phase)) * 0.025f * amount, 0f);
+        if (!PreserveRootPosition)
+        {
+            transform.localPosition = new Vector3(0f, Mathf.Abs(Mathf.Sin(phase)) * 0.025f * amount, 0f);
+        }
     }
 }

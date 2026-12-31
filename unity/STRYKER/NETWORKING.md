@@ -2,6 +2,14 @@
 
 المشروع الحالي يحتوي على `NetworkSession` كواجهة اتصال منفصلة عن اللعب المحلي. الحد المضبوط هو **50 لاعبًا**، لكن هذا لا يعني أن الأونلاين مكتمل.
 
+## Phase 01 integration boundary
+
+- `Phase01Session` يملك `NetworkSession` و`Phase01MultiplayerBridge` للانتقال بين `MainLobby` و`WaitingArea`.
+- `CONFIRM / MATCHMAKE` يتطلب `IsConnected` حقيقيًا؛ وإلا تظهر رسالة `FUSION SDK + APP ID REQUIRED`.
+- `LOCAL WAITING PREVIEW` وضعoffline صريح وليس matchmaking.
+- `Phase01MultiplayerBridge.RegisterRemotePlayer` نقطة تكامل لمزوّد حقيقي فقط. لا توجد لاعبين مزيفين في واجهة الانتظار.
+- مزامنة الأفاتار وinput وauthoritative state ما زالت غير منفذة؛ events وObject Pooling لا يُغنيان عن مزوّد الشبكة.
+
 ## الحالة الحالية
 
 - `START LOCAL` يعمل بمنطق اللعب المحلي ضد البوتات.

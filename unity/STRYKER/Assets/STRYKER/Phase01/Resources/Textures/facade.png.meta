@@ -1,0 +1,49 @@
+fileFormatVersion: 2
+guid: 0baead1baa2153464b7b6b0afb404ba8
+TextureImporter:
+  fileIDToRecycleName:
+  serializedVersion: 11
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+  textureType: 0
+  textureShape: 1
+  maxTextureSize: 512
+  textureCompression: 1
+  textureFormat: -1
+  platformSettings:
+  - serializedVersion: 2
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 512
+    resizePerimeter: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+  - serializedVersion: 2
+    buildTarget: Android
+    maxTextureSize: 512
+    resizePerimeter: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+  spriteMode: 0
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipMaps: 1
+    wrapU: 0
+    wrapV: 0
+    wrapW: 0
+  alphaUsage: 1
+  alphaIsTransparency: 0
+  userData:
+  assetBundleName:
+  assetBundleVariant:
