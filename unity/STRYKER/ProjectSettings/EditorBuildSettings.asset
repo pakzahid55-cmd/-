@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1045 &1
+EditorBuildSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Scenes:
+  - enabled: 1
+    path: Assets/STRYKER/Phase01/Scenes/MainLobby.unity
+    guid: 27a46d369db15406d0e2c220ef26fd13
+  - enabled: 1
+    path: Assets/STRYKER/Phase01/Scenes/WaitingArea.unity
+    guid: 8335b0570d65335db1ba240deb010551
+  - enabled: 1
+    path: Assets/Scenes/Main.unity
+    guid: b82f41a70c694f2a8d13e5c72a6f9041
+  m_ConfigObjects: []
