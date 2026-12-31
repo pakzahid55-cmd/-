@@ -1,0 +1,23 @@
+# Unity generated folders
+[LL]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ll]ogs/
+[Aa]ssets/[Aa]ssetStoreTools*/
+
+# Unity user/project generated files
+*.csproj
+*.sln
+*.userprefs
+*.pidb
+*.mdb
+*.opendb
+*.apk
+*.aab
+*.ipa
+*.dSYM
+*.swp
+.DS_Store
